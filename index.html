@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xenoz</title>
+<meta name="description" content="Xenoz — custom ROM builder and Android developer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow column, a big name, a build.prop card as the "about", then short lists. */
+:root {
+  --bg: #f2f4f8;
+  --surface: rgba(255, 255, 255, 0.68);
+  --ink: #141821;
+  --muted: #5b6475;
+  --line: #dde2eb;
+  --accent: #2c55e8;
+  --accent-soft: #e4eafd;
+  --glow-1: #6d8bff;
+  --glow-2: #b56dff;
+  --glow-3: #34cfc4;
+  --glow-o: 0.45;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0d14; --surface: rgba(21, 26, 38, 0.62); --ink: #e8ecf3; --muted: #9ba4b6;
+    --line: rgba(120, 135, 170, 0.22); --accent: #8aa4ff; --accent-soft: rgba(60, 80, 160, 0.35);
+    --glow-1: #3d5cff; --glow-2: #9046ff; --glow-3: #12b3a8; --glow-o: 0.5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0d14; --surface: rgba(21, 26, 38, 0.62); --ink: #e8ecf3; --muted: #9ba4b6;
+  --line: rgba(120, 135, 170, 0.22); --accent: #8aa4ff; --accent-soft: rgba(60, 80, 160, 0.35);
+  --glow-1: #3d5cff; --glow-2: #9046ff; --glow-3: #12b3a8; --glow-o: 0.5; color-scheme: dark;
+}
+
+/* Glowing blurred gradient background */
+.glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.glow span {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: var(--glow-o);
+  will-change: transform;
+}
+.glow .g1 { width: 34rem; height: 34rem; top: -12rem; left: -10rem;
+  background: radial-gradient(circle, var(--glow-1), transparent 70%);
+  animation: drift1 12s ease-in-out infinite alternate; }
+.glow .g2 { width: 30rem; height: 30rem; top: 10rem; right: -12rem;
+  background: radial-gradient(circle, var(--glow-2), transparent 70%);
+  animation: drift2 15s ease-in-out infinite alternate; }
+.glow .g3 { width: 32rem; height: 32rem; bottom: -14rem; left: 15%;
+  background: radial-gradient(circle, var(--glow-3), transparent 70%);
+  animation: drift3 18s ease-in-out infinite alternate; }
+@keyframes drift1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(40vw, 20vh) scale(1.25); }
+  66%  { transform: translate(15vw, 50vh) scale(0.9); }
+  100% { transform: translate(55vw, 10vh) scale(1.15); }
+}
+@keyframes drift2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-45vw, 25vh) scale(1.2); }
+  66%  { transform: translate(-20vw, -10vh) scale(0.85); }
+  100% { transform: translate(-50vw, 45vh) scale(1.1); }
+}
+@keyframes drift3 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(30vw, -45vh) scale(1.15); }
+  66%  { transform: translate(-25vw, -25vh) scale(1.3); }
+  100% { transform: translate(10vw, -60vh) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) { .glow span { animation: none; } }
+.prop, .off div, .btn { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-block: 4.5rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 3.5rem;
+  position: relative;
+  z-index: 1;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.status {
+  font: 600 0.75rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.status::before {
+  content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
+  background: #2fb36d; box-shadow: 0 0 0 3px color-mix(in srgb, #2fb36d 25%, transparent);
+}
+h1 {
+  font: 800 clamp(3.5rem, 14vw, 7rem)/0.9 var(--display);
+  letter-spacing: -0.04em;
+  margin: 1.25rem 0 1rem;
+}
+.lede {
+  font-size: 1.25rem;
+  max-width: 34ch;
+  margin: 0 0 1.75rem;
+  text-wrap: balance;
+}
+.links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.btn {
+  font: 600 0.9375rem/1 var(--body);
+  padding: 0.8rem 1.1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn:hover { border-color: var(--accent); }
+
+h2 {
+  font: 600 0.75rem/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+}
+
+.prop {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.prop-head {
+  font: 400 0.8125rem/1 var(--mono);
+  color: var(--muted);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.prop pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font: 400 0.875rem/1.8 var(--mono);
+}
+.who {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  max-width: 60ch;
+}
+.k { color: var(--muted); }
+.v { color: var(--accent); }
+.c { color: var(--muted); opacity: 0.7; }
+
+.work { display: grid; gap: 0; }
+.item {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.item:last-child { border-bottom: 1px solid var(--line); }
+.item h3 { font: 600 1.0625rem/1.4 var(--display); margin: 0; }
+.item p { margin: 0; color: var(--muted); min-width: 0; }
+@media (max-width: 520px) { .item { grid-template-columns: 1fr; gap: 0.25rem; } }
+
+.devices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.chip {
+  font: 400 0.8125rem/1 var(--mono);
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.chip b { color: var(--accent); font-weight: 600; }
+
+.off { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.off div { padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.off h3 { font: 600 1.125rem/1.3 var(--display); margin: 0 0 0.35rem; }
+.off p { margin: 0; color: var(--muted); }
+
+footer {
+  font: 400 0.8125rem/1.6 var(--mono);
+  color: var(--muted);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+}
+</style>
+</head>
+<body>
+
+<div class="glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
+<main class="wrap">
+  <header>
+    <div class="status">Building · Android</div>
+    <h1>Xenoz</h1>
+    <div class="links">
+      <a class="btn primary" href="https://github.com/xenoz6">GitHub</a>
+      <a class="btn" href="https://t.me/xenoz09">Telegram</a>
+    </div>
+  </header>
+
+  <section aria-labelledby="who-h">
+    <h2 id="who-h">Who is Xenoz?</h2>
+    <p class="who">A student (Civil Engineering) passionate about the Android Open Source Project (AOSP), Linux, and open-source development. Currently learning Android ROM development, device bring-up, kernel customization, and everything that comes with it.</p>
+  </section>
+
+  <section aria-labelledby="about-h">
+    <h2 id="about-h">At a glance</h2>
+    <div class="prop">
+      <div class="prop-head">/system/build.prop</div>
+<pre><span class="c"># owner</span>
+<span class="k">ro.product.owner</span>=<span class="v">Xenoz</span>
+<span class="k">ro.owner.study</span>=<span class="v">civil_engineering</span>
+<span class="k">ro.build.focus</span>=<span class="v">aosp,linux,custom_roms,kernels,ai</span>
+<span class="k">ro.owner.github</span>=<span class="v">https://github.com/xenoz6</span>
+<span class="k">ro.owner.telegram</span>=<span class="v">t.me/xenoz09</span>
+<span class="c"># off duty</span>
+<span class="k">persist.xenoz.hobbies</span>=<span class="v">gaming,movies</span></pre>
+    </div>
+  </section>
+
+  <section id="work" aria-labelledby="work-h">
+    <h2 id="work-h">What I work on</h2>
+    <div class="work">
+      <div class="item">
+        <h3>Custom ROMs</h3>
+        <p>Building and maintaining ROMs, from AOSP-based sources to bringing new Android versions up on older hardware.</p>
+      </div>
+      <div class="item">
+        <h3>Device trees &amp; kernels</h3>
+        <p>Writing and porting device trees, fixing boot issues, and packaging flashable kernel zips.</p>
+      </div>
+      <div class="item">
+        <h3>AI</h3>
+        <p>Exploring AI tools and models, and using them to speed up development work.</p>
+      </div>
+    </div>
+    <div class="devices" aria-label="Devices">
+      <span class="chip"><b>m51</b> Galaxy M51</span>
+      <span class="chip"><b>guacamole</b> OnePlus 7 Pro</span>
+      <span class="chip"><b>sm7150</b> Snapdragon 730 family</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="off-h">
+    <h2 id="off-h">When the build is running</h2>
+    <div class="off">
+      <div>
+        <h3>Gaming</h3>
+        <p>Something has to fill the time while a full ROM compiles.</p>
+      </div>
+      <div>
+        <h3>Movies</h3>
+        <p>Always up for a good film after a long day of flashing.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Xenoz</span>
+    <span><a href="https://github.com/xenoz6">GitHub</a> · <a href="https://t.me/xenoz09">Telegram</a></span>
+  </footer>
+</main>
+</body>
+</html>
