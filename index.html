@@ -4,295 +4,361 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Xenoz</title>
-<meta name="description" content="Xenoz — custom ROM builder and Android developer.">
+<meta name="description" content="Xenoz, Civil Engineering student building custom Android ROMs, device trees and kernels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one narrow column, a big name, a build.prop card as the "about", then short lists. */
+/* Direction
+   Product: personal page for a Civil Engineering student who builds custom Android ROMs, device trees and kernels
+   Character: hands-on, terminal-literate, a little dry
+   World: a build box late at night, lunch targets, fastboot, build.prop
+   Moment: the terminal pane in the hero, always dark, the only place with rich color
+   Signature: device codenames in mono, in the hero and the device list only */
+
 :root {
-  --bg: #f2f4f8;
-  --surface: rgba(255, 255, 255, 0.68);
-  --ink: #141821;
-  --muted: #5b6475;
-  --line: #dde2eb;
-  --accent: #2c55e8;
-  --accent-soft: #e4eafd;
-  --glow-1: #6d8bff;
-  --glow-2: #b56dff;
-  --glow-3: #34cfc4;
-  --glow-o: 0.45;
-  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --raised: #eceff4;
+  --ink: #111827;
+  --ink-2: #4b5565;
+  --muted: #6b7487;
+  --line: rgba(17, 24, 39, 0.08);
+  --accent: #0e7a45;
+  --btn-bg: #111827;
+  --btn-ink: #ffffff;
+
+  /* Terminal pane: dark in both themes */
+  --term-bg: #0b0d14;
+  --term-head: #11141c;
+  --term-line: rgba(238, 240, 245, 0.08);
+  --term-ink: #eef0f5;
+  --term-dim: #7a8296;
+  --term-key: #a3b4d6;
+  --term-val: #3ddc84;
+
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b0d14; --surface: rgba(21, 26, 38, 0.62); --ink: #e8ecf3; --muted: #9ba4b6;
-    --line: rgba(120, 135, 170, 0.22); --accent: #8aa4ff; --accent-soft: rgba(60, 80, 160, 0.35);
-    --glow-1: #3d5cff; --glow-2: #9046ff; --glow-3: #12b3a8; --glow-o: 0.5; color-scheme: dark;
+    --bg: #0b0d14; --surface: #11141c; --raised: #1a1e28;
+    --ink: #eef0f5; --ink-2: #a3a9b8; --muted: #7a8296;
+    --line: rgba(238, 240, 245, 0.08); --accent: #3ddc84;
+    --btn-bg: #eef0f5; --btn-ink: #0b0d14;
+    --term-bg: #07080d; --term-head: #0f1219;
+    color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0b0d14; --surface: rgba(21, 26, 38, 0.62); --ink: #e8ecf3; --muted: #9ba4b6;
-  --line: rgba(120, 135, 170, 0.22); --accent: #8aa4ff; --accent-soft: rgba(60, 80, 160, 0.35);
-  --glow-1: #3d5cff; --glow-2: #9046ff; --glow-3: #12b3a8; --glow-o: 0.5; color-scheme: dark;
+  --bg: #0b0d14; --surface: #11141c; --raised: #1a1e28;
+  --ink: #eef0f5; --ink-2: #a3a9b8; --muted: #7a8296;
+  --line: rgba(238, 240, 245, 0.08); --accent: #3ddc84;
+  --btn-bg: #eef0f5; --btn-ink: #0b0d14;
+  --term-bg: #07080d; --term-head: #0f1219;
+  color-scheme: dark;
 }
 
-/* Glowing blurred gradient background */
-.glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.glow span {
-  position: absolute; border-radius: 50%;
-  filter: blur(80px); opacity: var(--glow-o);
-  will-change: transform;
-}
-.glow .g1 { width: 34rem; height: 34rem; top: -12rem; left: -10rem;
-  background: radial-gradient(circle, var(--glow-1), transparent 70%);
-  animation: drift1 12s ease-in-out infinite alternate; }
-.glow .g2 { width: 30rem; height: 30rem; top: 10rem; right: -12rem;
-  background: radial-gradient(circle, var(--glow-2), transparent 70%);
-  animation: drift2 15s ease-in-out infinite alternate; }
-.glow .g3 { width: 32rem; height: 32rem; bottom: -14rem; left: 15%;
-  background: radial-gradient(circle, var(--glow-3), transparent 70%);
-  animation: drift3 18s ease-in-out infinite alternate; }
-@keyframes drift1 {
-  0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(40vw, 20vh) scale(1.25); }
-  66%  { transform: translate(15vw, 50vh) scale(0.9); }
-  100% { transform: translate(55vw, 10vh) scale(1.15); }
-}
-@keyframes drift2 {
-  0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(-45vw, 25vh) scale(1.2); }
-  66%  { transform: translate(-20vw, -10vh) scale(0.85); }
-  100% { transform: translate(-50vw, 45vh) scale(1.1); }
-}
-@keyframes drift3 {
-  0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(30vw, -45vh) scale(1.15); }
-  66%  { transform: translate(-25vw, -25vh) scale(1.3); }
-  100% { transform: translate(10vw, -60vh) scale(0.9); }
-}
-@media (prefers-reduced-motion: reduce) { .glow span { animation: none; } }
-.prop, .off div, .btn { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 1.0625rem/1.65 var(--body);
+  font: 400 16px/26px var(--sans);
   -webkit-font-smoothing: antialiased;
 }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
 .wrap {
-  max-width: 44rem;
+  max-width: 1120px;
   margin: 0 auto;
-  padding-block: 4.5rem 3rem;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 3.5rem;
-  position: relative;
-  z-index: 1;
-}
-.wrap > * { min-width: 0; }
-html, body { overflow-x: clip; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-/* Smaller, denser layout on phones: everything is sized in rem, so this scales the whole page */
-@media (max-width: 600px) {
-  html { font-size: 12.5px; }
-  .wrap { padding-block: 2.5rem 2rem; gap: 2.5rem; }
-  h1 { font-size: 3.75rem; margin: 0.9rem 0 0.5rem; }
-  .who { font-size: 1.125rem; line-height: 1.6; }
-  .prop pre { font-size: 0.8125rem; line-height: 1.7; }
-  .links { margin-top: 1.25rem; }
-}
-a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-
-.status {
-  font: 600 0.75rem/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: flex; align-items: center; gap: 0.5rem;
-}
-.status::before {
-  content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
-  background: #2fb36d; box-shadow: 0 0 0 3px color-mix(in srgb, #2fb36d 25%, transparent);
-}
-h1 {
-  font: 800 clamp(3.5rem, 14vw, 7rem)/0.9 var(--display);
-  letter-spacing: -0.04em;
-  margin: 1.25rem 0 1rem;
-}
-.lede {
-  font-size: 1.25rem;
-  max-width: 34ch;
-  margin: 0 0 1.75rem;
-  text-wrap: balance;
-}
-.links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-.btn {
-  font: 600 0.9375rem/1 var(--body);
-  padding: 0.8rem 1.1rem;
-  border-radius: 8px;
-  text-decoration: none;
-  border: 1px solid var(--line);
-  color: var(--ink);
-  background: var(--surface);
-}
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.btn:hover { border-color: var(--accent); }
-
-h2 {
-  font: 600 0.75rem/1 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 1.25rem;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
 }
 
-.prop {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
+/* Background: two soft blue glows, slow drift, kept faint so text stays on calm space */
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bg span {
+  position: absolute; border-radius: 50%;
+  filter: blur(96px);
+  opacity: var(--glow-o, 0.16);
+  will-change: transform;
 }
-.prop-head {
-  font: 400 0.8125rem/1 var(--mono);
-  color: var(--muted);
-  padding: 0.75rem 1rem;
+.bg .b1 {
+  width: 560px; height: 560px; top: 8%; right: -8%;
+  background: radial-gradient(circle, #3d7bff, transparent 68%);
+  animation: drift-a 28s var(--ease) infinite alternate;
+}
+.bg .b2 {
+  width: 480px; height: 480px; bottom: -12%; left: -10%;
+  background: radial-gradient(circle, #2f9bff, transparent 68%);
+  animation: drift-b 34s var(--ease) infinite alternate;
+}
+@keyframes drift-a { to { transform: translate(-80px, 64px) scale(1.08); } }
+@keyframes drift-b { to { transform: translate(96px, -72px) scale(1.06); } }
+.wrap, main, footer { position: relative; z-index: 1; }
+
+/* Navigation: sticky, content blurs behind it while scrolling */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--line);
 }
-.prop pre {
+.nav {
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { font: 500 16px/1 var(--sans); color: var(--ink); text-decoration: none; }
+.nav-links { display: flex; gap: 24px; font-size: 14px; }
+.nav-links a { color: var(--ink-2); text-decoration: none; transition: color 150ms var(--ease); }
+.nav-links a:hover { color: var(--ink); }
+
+/* Hero */
+.hero {
+  min-height: min(calc(100svh - 64px), 640px);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 64px;
+  padding-block: 64px;
+}
+.hero-text { animation: rise 400ms var(--ease) both; }
+h1 {
+  font: 500 72px/1.04 var(--sans);
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
+}
+.sub {
+  font-size: 20px; line-height: 30px;
+  color: var(--ink-2);
+  max-width: 28rem;
+  margin: 0 0 16px;
+}
+.codenames {
+  font: 400 14px/20px var(--mono);
+  color: var(--muted);
+  margin: 0 0 32px;
+}
+.codenames span { color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px;
+  border-radius: 10px;
+  font: 500 15px/1 var(--sans);
+  text-decoration: none;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--btn-bg); color: var(--btn-ink); border: 1px solid var(--btn-bg); }
+.btn.primary:hover { background: color-mix(in srgb, var(--btn-bg) 88%, var(--bg)); }
+.btn.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.btn.secondary:hover { background: var(--raised); }
+
+/* Terminal pane, the one moment */
+.term {
+  background: var(--term-bg);
+  border: 1px solid var(--term-line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  animation: rise 500ms 60ms var(--ease) both;
+}
+.term-head {
+  height: 40px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px;
+  background: var(--term-head);
+  border-bottom: 1px solid var(--term-line);
+  font: 400 12px/16px var(--mono);
+  color: var(--term-dim);
+}
+.dots { display: flex; gap: 8px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(238, 240, 245, 0.14); }
+.term pre {
   margin: 0;
-  padding: 1rem;
-  overflow-x: auto;
+  padding: 20px 20px 24px;
+  font: 400 14px/24px var(--mono);
+  color: var(--term-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 400 0.875rem/1.8 var(--mono);
 }
-.who {
-  margin: 0;
-  overflow-wrap: break-word;
-  font-size: 1.1875rem;
-  line-height: 1.7;
-  max-width: 60ch;
-}
-.k { color: var(--muted); }
-.v { color: var(--accent); }
-.c { color: var(--muted); opacity: 0.7; }
+.p { color: var(--term-val); }
+.d { color: var(--term-dim); }
+.k { color: var(--term-key); }
+.v { color: var(--term-val); }
+.cur { display: inline-block; width: 8px; height: 16px; background: var(--term-ink); vertical-align: -3px; opacity: 0.7; }
 
-.work { display: grid; gap: 0; }
-.item {
+/* Sections: label column on the left, content on the right */
+.section {
   display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 1rem;
-  padding-block: 1.1rem;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  padding-block: 48px;
   border-top: 1px solid var(--line);
 }
-.item:last-child { border-bottom: 1px solid var(--line); }
-.item h3 { font: 600 1.0625rem/1.4 var(--display); margin: 0; }
-.item p { margin: 0; color: var(--muted); min-width: 0; }
-@media (max-width: 520px) { .item { grid-template-columns: 1fr; gap: 0.25rem; } }
-
-.devices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
-.chip {
-  font: 400 0.8125rem/1 var(--mono);
-  padding: 0.5rem 0.7rem;
-  border-radius: 6px;
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-.chip b { color: var(--accent); font-weight: 600; }
-
-.off { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
-.off div { padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-.off h3 { font: 600 1.125rem/1.3 var(--display); margin: 0 0 0.35rem; }
-.off p { margin: 0; color: var(--muted); }
-
-footer {
-  font: 400 0.8125rem/1.6 var(--mono);
+h2 {
+  font: 500 14px/20px var(--sans);
   color: var(--muted);
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+  margin: 0;
+}
+.body { max-width: 40rem; }
+.about { font-size: 20px; line-height: 32px; margin: 0; }
+.about + .about { margin-top: 16px; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.rows li:first-child { padding-top: 0; }
+.rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+h3 { font: 500 16px/26px var(--sans); margin: 0; }
+.rows p { margin: 0; color: var(--ink-2); }
+
+.devices li { align-items: baseline; }
+.code { font: 400 14px/26px var(--mono); color: var(--ink); }
+.devices p { color: var(--ink-2); }
+
+/* Footer */
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  padding-block: 32px 48px;
+  border-top: 1px solid var(--line);
+  font: 400 13px/20px var(--mono);
+  color: var(--muted);
+}
+footer a { color: var(--ink-2); text-decoration: none; }
+footer a:hover { color: var(--ink); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-text, .term, .bg span { animation: none; } }
+:root[data-theme="dark"] { --glow-o: 0.2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glow-o: 0.2; } }
+@media (max-width: 560px) { .bg span { filter: blur(72px); } .bg .b1 { width: 360px; height: 360px; } .bg .b2 { width: 320px; height: 320px; } }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 40px; padding-block: 48px 64px; }
+  h1 { font-size: 44px; }
+  .sub { font-size: 18px; line-height: 28px; }
+  .section { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 40px; }
+  .about { font-size: 18px; line-height: 30px; }
+}
+@media (max-width: 560px) {
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .nav-links { gap: 16px; }
+  .rows li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .term pre { font-size: 12px; line-height: 20px; padding: 16px; }
 }
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><span class="b1"></span><span class="b2"></span></div>
+<div class="topbar">
+  <nav class="nav wrap" aria-label="Main">
+    <a class="logo" href="#">Xenoz</a>
+    <div class="nav-links">
+      <a href="#work">Work</a>
+      <a href="https://github.com/xenoz6">GitHub</a>
+      <a href="https://t.me/xenoz09">Telegram</a>
+    </div>
+  </nav>
+</div>
+<div class="wrap">
 
-<div class="glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
-<main class="wrap">
-  <header>
-    <div class="status">Building · Android</div>
-    <h1>Xenoz</h1>
-    <div class="links">
-      <a class="btn primary" href="https://github.com/xenoz6">GitHub</a>
-      <a class="btn" href="https://t.me/xenoz09">Telegram</a>
+  <header class="hero">
+    <div class="hero-text">
+      <h1>Xenoz</h1>
+      <p class="sub">Civil Engineering student building custom Android ROMs, device trees and kernels</p>
+      <p class="codenames"><span>m51</span> · <span>guacamole</span></p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/xenoz6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          GitHub
+        </a>
+        <a class="btn secondary" href="https://t.me/xenoz09">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+          Telegram
+        </a>
+      </div>
+    </div>
+
+    <div class="term" role="img" aria-label="Terminal showing build.prop: owner Xenoz, studies civil engineering, focus on AOSP, Linux, custom ROMs, kernels and AI, hobbies gaming and movies">
+      <div class="term-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>xenoz — adb shell</span></div>
+<pre aria-hidden="true"><span class="p">$</span> cat /system/build.prop
+<span class="d"># owner</span>
+<span class="k">ro.product.owner</span><span class="d">=</span><span class="v">Xenoz</span>
+<span class="k">ro.owner.study</span><span class="d">=</span><span class="v">civil_engineering</span>
+<span class="k">ro.build.focus</span><span class="d">=</span><span class="v">aosp,linux,custom_roms,kernels,ai</span>
+<span class="k">ro.owner.github</span><span class="d">=</span><span class="v">github.com/xenoz6</span>
+<span class="k">ro.owner.telegram</span><span class="d">=</span><span class="v">t.me/xenoz09</span>
+<span class="d"># off duty</span>
+<span class="k">persist.xenoz.hobbies</span><span class="d">=</span><span class="v">gaming,movies</span>
+<span class="p">$</span> <span class="cur"></span></pre>
     </div>
   </header>
 
-  <section aria-labelledby="who-h">
-    <h2 id="who-h">Who is Xenoz?</h2>
-    <p class="who">A student (Civil Engineering) passionate about the Android Open Source Project (AOSP), Linux, and open-source development. Currently learning Android ROM development, device bring-up, kernel customization, and everything that comes with it.</p>
-  </section>
+  <main>
+    <section class="section" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <div class="body">
+        <p class="about">I study Civil Engineering and spend the rest of my time on AOSP, Linux and open source.</p>
+        <p class="about">Right now I’m learning ROM development, device bring-up and kernel customization, and everything that comes with it.</p>
+      </div>
+    </section>
 
-  <section aria-labelledby="about-h">
-    <h2 id="about-h">At a glance</h2>
-    <div class="prop">
-      <div class="prop-head">/system/build.prop</div>
-<pre><span class="c"># owner</span>
-<span class="k">ro.product.owner</span>=<span class="v">Xenoz</span>
-<span class="k">ro.owner.study</span>=<span class="v">civil_engineering</span>
-<span class="k">ro.build.focus</span>=<span class="v">aosp,linux,custom_roms,kernels,ai</span>
-<span class="k">ro.owner.github</span>=<span class="v">https://github.com/xenoz6</span>
-<span class="k">ro.owner.telegram</span>=<span class="v">t.me/xenoz09</span>
-<span class="c"># off duty</span>
-<span class="k">persist.xenoz.hobbies</span>=<span class="v">gaming,movies</span></pre>
-    </div>
-  </section>
+    <section class="section" id="work" aria-labelledby="work-h">
+      <h2 id="work-h">What I work on</h2>
+      <ul class="rows body">
+        <li>
+          <h3>Custom ROMs</h3>
+          <p>Building and maintaining ROMs, from AOSP-based sources to bringing new Android versions up on older hardware.</p>
+        </li>
+        <li>
+          <h3>Device trees and kernels</h3>
+          <p>Writing and porting device trees, fixing boot issues, and packaging flashable kernel zips.</p>
+        </li>
+      </ul>
+    </section>
 
-  <section id="work" aria-labelledby="work-h">
-    <h2 id="work-h">What I work on</h2>
-    <div class="work">
-      <div class="item">
-        <h3>Custom ROMs</h3>
-        <p>Building and maintaining ROMs, from AOSP-based sources to bringing new Android versions up on older hardware.</p>
-      </div>
-      <div class="item">
-        <h3>Device trees &amp; kernels</h3>
-        <p>Writing and porting device trees, fixing boot issues, and packaging flashable kernel zips.</p>
-      </div>
-      <div class="item">
-        <h3>AI</h3>
-        <p>Exploring AI tools and models, and using them to speed up development work.</p>
-      </div>
-    </div>
-    <div class="devices" aria-label="Devices">
-      <span class="chip"><b>m51</b> Galaxy M51</span>
-      <span class="chip"><b>guacamole</b> OnePlus 7 Pro</span>
-      <span class="chip"><b>sm7150</b> Snapdragon 730 family</span>
-    </div>
-  </section>
+    <section class="section" aria-labelledby="dev-h">
+      <h2 id="dev-h">Devices</h2>
+      <ul class="rows devices body">
+        <li><span class="code">m51</span><p>Samsung Galaxy M51</p></li>
+        <li><span class="code">guacamole</span><p>OnePlus 7 Pro</p></li>
+      </ul>
+    </section>
 
-  <section aria-labelledby="off-h">
-    <h2 id="off-h">When the build is running</h2>
-    <div class="off">
-      <div>
-        <h3>Gaming</h3>
-        <p>Something has to fill the time while a full ROM compiles.</p>
-      </div>
-      <div>
-        <h3>Movies</h3>
-        <p>Always up for a good film after a long day of flashing.</p>
-      </div>
-    </div>
-  </section>
+    <section class="section" aria-labelledby="off-h">
+      <h2 id="off-h">While the build runs</h2>
+      <ul class="rows body">
+        <li>
+          <h3>Gaming</h3>
+          <p>Something has to fill the time while a full ROM compiles.</p>
+        </li>
+        <li>
+          <h3>Movies</h3>
+          <p>Always up for a good film after a long day of flashing.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
 
   <footer>
     <span>© 2026 Xenoz</span>
     <span><a href="https://github.com/xenoz6">GitHub</a> · <a href="https://t.me/xenoz09">Telegram</a></span>
   </footer>
-</main>
+</div>
 </body>
 </html>
