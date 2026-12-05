@@ -90,10 +90,13 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3.5rem;
   position: relative;
   z-index: 1;
 }
+.wrap > * { min-width: 0; }
+html, body { overflow-x: clip; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
@@ -156,10 +159,13 @@ h2 {
   margin: 0;
   padding: 1rem;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font: 400 0.875rem/1.8 var(--mono);
 }
 .who {
   margin: 0;
+  overflow-wrap: break-word;
   font-size: 1.1875rem;
   line-height: 1.7;
   max-width: 60ch;
