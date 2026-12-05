@@ -97,6 +97,16 @@ body {
 }
 .wrap > * { min-width: 0; }
 html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Smaller, denser layout on phones: everything is sized in rem, so this scales the whole page */
+@media (max-width: 600px) {
+  html { font-size: 12.5px; }
+  .wrap { padding-block: 2.5rem 2rem; gap: 2.5rem; }
+  h1 { font-size: 3.75rem; margin: 0.9rem 0 0.5rem; }
+  .who { font-size: 1.125rem; line-height: 1.6; }
+  .prop pre { font-size: 0.8125rem; line-height: 1.7; }
+  .links { margin-top: 1.25rem; }
+}
 a { color: var(--accent); text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
